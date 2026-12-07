@@ -6,19 +6,23 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>음률 보이스PT 맛보기 영상</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 html,body{margin:0;background:transparent;overflow:hidden}
 #wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}
 #wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#bar{height:60px;display:flex;align-items:flex-end;justify-content:center}
-#sound{height:44px;padding:0 22px;border:0;border-radius:22px;background:#1c1c1c;color:#fff;font:600 15px/1 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;cursor:pointer}
-#sound:focus-visible{outline:3px solid #ff8f6b;outline-offset:2px}
+#bar{box-sizing:border-box;height:60px;padding-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#bar h2{margin:0;font-size:clamp(20px,3vw,26px);line-height:1.3;font-weight:700;letter-spacing:-.02em;color:#0b1328;white-space:nowrap}
+#sound{box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 18px 0 14px;border:1.5px solid #0a5cff;border-radius:22px;background:#fff;color:#0a5cff;font:600 15px/1 inherit;font-family:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+#sound svg{width:20px;height:20px;flex:none}
+@media(hover:hover){#sound:hover{background:#0a5cff;color:#fff}}
+#sound:focus-visible{outline:3px solid #9dbdff;outline-offset:-1px}
 #sound[hidden]{display:none}
 </style>
 </head>
 <body>
+<div id="bar"><h2>이런 걸 배워요</h2><button id="sound" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>소리 켜기</button></div>
 <div id="wrap"><div id="player"></div></div>
-<div id="bar"><button id="sound" type="button" hidden>소리 켜고 보기</button></div>
 <script>
 var ID='oofJB-n1txE',player,ready=false,visible=false,userPaused=false,autoPaused=false;
 var btn=document.getElementById('sound');
