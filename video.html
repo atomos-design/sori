@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>음률 보이스PT 맛보기 영상</title>
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+#wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}
+#wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#bar{height:60px;display:flex;align-items:flex-end;justify-content:center}
+#sound{height:44px;padding:0 22px;border:0;border-radius:22px;background:#1c1c1c;color:#fff;font:600 15px/1 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;cursor:pointer}
+#sound:focus-visible{outline:3px solid #ff8f6b;outline-offset:2px}
+#sound[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="player"></div></div>
+<div id="bar"><button id="sound" type="button" hidden>소리 켜고 보기</button></div>
+<script>
+var ID='oofJB-n1txE',player,ready=false,visible=false,userPaused=false,autoPaused=false;
+var btn=document.getElementById('sound');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function update(){
+  if(!ready)return;
+  var s=player.getPlayerState();
+  if(visible){ if(!userPaused&&!reduce&&s!==1&&s!==3)player.playVideo(); }
+  else if(s===1||s===3){ autoPaused=true; player.pauseVideo(); }
+}
+function noCaptions(){ try{player.unloadModule('captions')}catch(e){} }
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player('player',{videoId:ID,
+    playerVars:{loop:1,playlist:ID,rel:0,playsinline:1,mute:1,iv_load_policy:3},
+    events:{
+      onReady:function(){ready=true;btn.hidden=false;update()},
+      onApiChange:noCaptions,
+      onStateChange:function(e){
+        if(e.data===1){userPaused=false;autoPaused=false;noCaptions()}
+        if(e.data===2){ if(!autoPaused)userPaused=true; autoPaused=false }
+      }}});
+}
+btn.addEventListener('click',function(){player.unMute();player.setVolume(100);userPaused=false;player.playVideo();btn.hidden=true});
+// 플레이어 안의 음량 버튼으로 소리를 켜고 끈 경우에도 버튼 표시를 맞춤
+setInterval(function(){if(ready&&player.isMuted)btn.hidden=!player.isMuted()},1000);
+new IntersectionObserver(function(e){visible=e[e.length-1].intersectionRatio>=.5;update()},{threshold:[0,.5,1]}).observe(document.getElementById('wrap'));
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
