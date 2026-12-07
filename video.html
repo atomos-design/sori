@@ -17,11 +17,13 @@ html,body{margin:0;background:transparent;overflow:hidden}
 #sound svg{width:20px;height:20px;flex:none}
 @media(hover:hover){#sound:hover{background:#0a5cff;color:#fff}}
 #sound:focus-visible{outline:3px solid #9dbdff;outline-offset:-1px}
+#sound .off,#sound.playing .on{display:none}
+#sound.playing .off{display:inline}
 #sound[hidden]{display:none}
 </style>
 </head>
 <body>
-<div id="bar"><h2>이런 걸 배워요</h2><button id="sound" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>소리 켜기</button></div>
+<div id="bar"><h2>이런 걸 배워요</h2><button id="sound" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><g class="on"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></g><g class="off"><path d="m16 9 6 6"/><path d="m22 9-6 6"/></g></svg><span id="label">소리 켜기</span></button></div>
 <div id="wrap"><div id="player"></div></div>
 <script>
 var ID='oofJB-n1txE',player,ready=false,visible=false,userPaused=false,autoPaused=false;
@@ -45,9 +47,16 @@ function onYouTubeIframeAPIReady(){
         if(e.data===2){ if(!autoPaused)userPaused=true; autoPaused=false }
       }}});
 }
-btn.addEventListener('click',function(){player.unMute();player.setVolume(100);userPaused=false;player.playVideo();btn.hidden=true});
-// 플레이어 안의 음량 버튼으로 소리를 켜고 끈 경우에도 버튼 표시를 맞춤
-setInterval(function(){if(ready&&player.isMuted)btn.hidden=!player.isMuted()},1000);
+var label=document.getElementById('label'),clickedAt=0;
+function showSound(on){btn.classList.toggle('playing',on);var t=on?'소리 끄기':'소리 켜기';if(label.textContent!==t)label.textContent=t}
+btn.addEventListener('click',function(){
+  var on=!btn.classList.contains('playing');
+  clickedAt=Date.now();
+  if(on){player.unMute();player.setVolume(100);userPaused=false;player.playVideo()}else player.mute();
+  showSound(on);
+});
+// 플레이어 안의 음량 버튼으로 소리를 켜고 끈 경우에도 버튼 문구를 맞춤
+setInterval(function(){if(ready&&player.isMuted&&Date.now()-clickedAt>1500)showSound(!player.isMuted())},700);
 new IntersectionObserver(function(e){visible=e[e.length-1].intersectionRatio>=.5;update()},{threshold:[0,.5,1]}).observe(document.getElementById('wrap'));
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
